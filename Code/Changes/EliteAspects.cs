@@ -198,8 +198,7 @@ public static class EliteAspects
 
 
 
-    // this is copied from above so monodetour will run the Setup here automatically, there's no hooking going on for this one
-    [MonoDetourTargets(typeof(GlobalEventManager))]
+    [MonoDetourTargets]
     private static class TwistedAspect
     {
         private static readonly AssetReferenceT<GameObject> _twistedProjectile = new(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteBead.BeadProjectileTrackingBomb_prefab);
@@ -223,7 +222,7 @@ public static class EliteAspects
 
 
 
-    [MonoDetourTargets(typeof(GlobalEventManager))]
+    [MonoDetourTargets]
     private static class OverloadingAspect
     {
         [MonoDetourHookInitialize]
@@ -238,16 +237,29 @@ public static class EliteAspects
             Mdh.RoR2.GlobalEventManager.OnHitAllProcess.ILHook(GlobalEventManager_OnHitAllProcess);
         }
 
+
         private static void GlobalEventManager_OnHitAllProcess(ILManipulationInfo info)
         {
             ILWeaver w = new(info);
-
+            int offsetToSearchAfter = w.Current.Offset;
+            bool hasMatched = false;
             // move to close to the needed FireProjectileWithoutDamageType
             w.MatchRelaxed(
                 x => x.MatchLdsfld("RoR2.RoR2Content/Buffs", "AffixBlue") && w.SetCurrentTo(x)
             ).ThrowIfFailure();
-            
-            ILHelpers.Projectiles.AddDamageTypeComboToNextFireProjectileInfo(Main.GenericEquipment, w);
+
+
+            w.MatchMultipleRelaxed(
+                onMatch: w2 =>
+                {
+                    if (w2.Current.Offset > offsetToSearchAfter && !hasMatched)
+                    {
+                        ILHelpers.Projectiles.AddDamageTypeComboToFireProjectileInfo(Main.GenericEquipment, w2);
+                        hasMatched = true;
+                    }
+                },
+                x => x.MatchCallOrCallvirt<ProjectileManager>("FireProjectile") && w.SetCurrentTo(x)
+            );
         }
     }
 }

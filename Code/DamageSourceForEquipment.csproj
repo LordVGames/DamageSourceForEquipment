@@ -22,7 +22,7 @@
 	<PropertyGroup>
 		<AssemblyName>Lordryn.DamageSourceForEquipment</AssemblyName>
 		<AssemblyTitle>DamageSourceForEquipment</AssemblyTitle>
-		<Version>2.0.2</Version>
+		<Version>2.0.3</Version>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -38,25 +38,19 @@
 		  <PrivateAssets>all</PrivateAssets>
 		</PackageReference>
 
-		<PackageReference Include="MonoDetour" Version="0.7.16" />
+		<PackageReference Include="MonoDetour" Version="0.7.19" />
 
-		<PackageReference Include="MonoDetour.HookGen" Version="0.7.14" />
+		<PackageReference Include="MonoDetour.HookGen" Version="0.7.19" />
 
 		<PackageReference Include="R2API.ProcType" Version="1.0.2" />
 
-		<PackageReference Include="RoR2BepInExPack" Version="1.47.0" />
+		<PackageReference Include="RoR2BepInExPack" Version="1.50.1" />
 
 		<PackageReference Include="score-MiscFixes" Version="1.6.1" />
 
 		<PackageReference Include="UnityEngine.Modules" Version="2021.3.45" IncludeAssets="compile" />
 		<PackageReference Include="RiskOfRain2.GameLibs" Version="1.5.0-r.1" />
 		<PackageReference Include="MMHOOK.RoR2" Version="2026.10.8" NoWarn="NU1701" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Reference Include="ItemStatistics">
-	    <HintPath>..\..\! Assemblies to reference\ItemStatistics.dll</HintPath>
-	  </Reference>
 	</ItemGroup>
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">

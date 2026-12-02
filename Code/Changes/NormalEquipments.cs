@@ -27,6 +27,7 @@ internal static class NormalEquipments
             Mdh.RoR2.MissileUtils.FireMissile_UnityEngine_Vector3_RoR2_CharacterBody_RoR2_ProcChainMask_UnityEngine_GameObject_System_Single_System_Boolean_UnityEngine_GameObject_RoR2_DamageColorIndex_UnityEngine_Vector3_System_Single_System_Boolean.ILHook(MissileUtils_FireMissile);
         }
 
+
         private static void EquipmentSlot_FireMissile(ILManipulationInfo info)
         {
             ILWeaver w = new(info);
@@ -34,13 +35,11 @@ internal static class NormalEquipments
 
             w.MatchRelaxed(
                 x => x.MatchLdnull() && w.SetCurrentTo(x)
-            ).ThrowIfFailure();
-
-
+            ).ThrowIfFailure()
             // you can't normally pass a DamageSource/DamageTypeCombo here, so here's a hacky way of doing it:
             // we create a new ProcType and add that to the ProcChainMask that gets provided
             // when the method that actually fires the missile (hooked separately) sees the ProcType, it removes it from the mask and adds the equipment DamageSource
-            w.InsertBeforeCurrent(
+            .InsertBeforeCurrent(
                 w.CreateDelegateCall((ProcChainMask procChainMask) =>
                 {
                     procChainMask.AddModdedProc(Main.AddEquipmentDamageSource);
@@ -49,18 +48,17 @@ internal static class NormalEquipments
             );
         }
 
+
         private static void MissileUtils_FireMissile(ILManipulationInfo info)
         {
             ILWeaver w = new(info);
 
-            w.MatchNextRelaxed(
-                x => x.MatchCall<ProjectileManager>("get_instance"),
-                x => x.MatchLdloc(out _) && w.SetCurrentTo(x),
-                x => x.MatchCallvirt<ProjectileManager>("FireProjectile")
-            ).ThrowIfFailure();
 
-
-            w.InsertAfterCurrent(
+            w.MatchRelaxed(
+                x => x.MatchStfld<FireProjectileInfo>("damageColorIndex"),
+                x => x.MatchLdloc(out _) && w.SetCurrentTo(x)
+            ).ThrowIfFailure()
+            .InsertAfterCurrent(
                 w.CreateDelegateCall((FireProjectileInfo fireProjectileInfo) =>
                 {
                     if (!fireProjectileInfo.procChainMask.HasModdedProc(Main.AddEquipmentDamageSource))
@@ -87,6 +85,7 @@ internal static class NormalEquipments
             Mdh.EntityStates.QuestVolatileBattery.CountDown.Detonate.ILHook(CountDown_Detonate);
         }
 
+
         private static void CountDown_Detonate(ILManipulationInfo info)
         {
             ILHelpers.BlastAttacks.OverrideBlastAttackDamageSource(DamageSource.Equipment, info);
@@ -100,6 +99,7 @@ internal static class NormalEquipments
     {
         private static readonly AssetReferenceT<GameObject> _molotovProjectile = new(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_Molotov.MolotovSingleProjectile_prefab);
         private static readonly AssetReferenceT<GameObject> _molotovGroundDamageZone = new(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_Molotov.MolotovProjectileDotZone_prefab);
+
 
         [MonoDetourHookInitialize]
         private static void Setup()
@@ -119,9 +119,10 @@ internal static class NormalEquipments
             };
         }
 
+
         private static void EquipmentSlot_FireMolotov(ILManipulationInfo info)
         {
-            ILHelpers.Projectiles.OverrideFireProjectileWithoutDamageType(Main.GenericEquipment, info);
+            ILHelpers.Projectiles.AddDamageTypeComboToFireProjectileInfo(Main.GenericEquipment, info);
         }
     }
 
@@ -131,6 +132,7 @@ internal static class NormalEquipments
     private static class PreonAccumulator
     {
         private static readonly AssetReferenceT<GameObject> _preonProjectile = new(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_BFG.BeamSphere_prefab);
+
 
         [MonoDetourHookInitialize]
         private static void Setup()
@@ -145,9 +147,10 @@ internal static class NormalEquipments
             };
         }
 
+
         private static void EquipmentSlot_MyFixedUpdate(ILManipulationInfo info)
         {
-            ILHelpers.Projectiles.OverrideFireProjectileWithoutDamageType(Main.GenericEquipment, info);
+            ILHelpers.Projectiles.AddDamageTypeComboToFireProjectileInfo(Main.GenericEquipment, info);
         }
     }
 
@@ -161,6 +164,7 @@ internal static class NormalEquipments
         {
             Mdh.RoR2.EquipmentSlot.FireVendingMachine.ILHook(EquipmentSlot_FireVendingMachine);
         }
+
 
         private static void EquipmentSlot_FireVendingMachine(ILManipulationInfo info)
         {
@@ -179,6 +183,7 @@ internal static class NormalEquipments
             Mdh.RoR2.Orbs.LightningStrikeOrb.OnArrival.ILHook(LightningStrikeOrb_OnArrival);
         }
 
+
         private static void LightningStrikeOrb_OnArrival(ILManipulationInfo info)
         {
             ILHelpers.BlastAttacks.OverrideBlastAttackDamageSource(DamageSource.Equipment, info);
@@ -195,6 +200,7 @@ internal static class NormalEquipments
         {
             Mdh.EntityStates.GoldGat.GoldGatFire.FireBullet.ILHook(GoldGatFire_FireBullet);
         }
+
 
         private static void GoldGatFire_FireBullet(ILManipulationInfo info)
         {
@@ -214,10 +220,12 @@ internal static class NormalEquipments
             Mdh.RoR2.FireballVehicle.DetonateServer.ILHook(FireballVehicle_DetonateServer);
         }
 
+
         private static void FireballVehicle_OnPassengerEnter(ILManipulationInfo info)
         {
             ILHelpers.OverlapAttacks.AddDamageSourceToOverlapAttack(DamageSource.Equipment, info);
         }
+
 
         private static void FireballVehicle_DetonateServer(ILManipulationInfo info)
         {
@@ -233,8 +241,9 @@ internal static class NormalEquipments
         [MonoDetourHookInitialize]
         private static void Setup()
         {
-            Mdh.RoR2.EquipmentSlot._FireSaw_g__FireSingleSaw_107_0.ILHook(EquipmentSlot__FireSaw_g__FireSingleSaw_96_0);
+            Mdh.RoR2.EquipmentSlot._FireSaw_g__FireSingleSaw_108_0.ILHook(EquipmentSlot__FireSaw_g__FireSingleSaw_96_0);
         }
+
 
         private static void EquipmentSlot__FireSaw_g__FireSingleSaw_96_0(ILManipulationInfo info)
         {
